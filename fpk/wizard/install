@@ -1,0 +1,31 @@
+[
+  {
+    "stepTitle": "基本配置",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "欢迎安装 MovieHunter！请配置应用端口。"
+      },
+      {
+        "type": "text",
+        "field": "custom_port",
+        "label": "应用端口",
+        "initValue": "8088",
+        "rules": [
+          {
+            "required": true,
+            "message": "端口不能为空"
+          },
+          {
+            "pattern": "^[0-9]+$",
+            "message": "必须是数字"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "默认端口为 8088，如果该端口被占用，请修改为其他可用端口。"
+      }
+    ]
+  }
+]

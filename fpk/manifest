@@ -1,0 +1,13 @@
+appname               = movie.hunter
+version               = 1.0.0
+desc                  = MovieHunter - 影视资源搜刮下载服务<br>支持夸克网盘文件浏览与下载<br>支持多种搜索源
+platform              = x86
+display_name          = MovieHunter
+maintainer            = yitong
+distributor           = yitong
+desktop_uidir         = ui
+desktop_applaunchname = movie.hunter.Application
+source                = thirdparty
+ctl_stop              = true
+changelog             = 1.首次发布
+checksum              = 

@@ -1,0 +1,12 @@
+{
+    "data-share": {
+        "shares": [
+            {
+                "name": "movie-hunter-data",
+                "permission": {
+                    "rw": ["movie.hunter"]
+                }
+            }
+        ]
+    }
+}

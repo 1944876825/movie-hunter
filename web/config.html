@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>配置 - MovieHunter</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { color: #e74c3c; }
+        .form-group { margin: 20px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #e74c3c; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #c0392b; }
+        .help { color: #666; font-size: 14px; margin-top: 5px; }
+        .success { color: #27ae60; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>⚙️ MovieHunter 配置</h1>
+    
+    <div class="form-group">
+        <label>夸克网盘 Cookie</label>
+        <input type="text" id="quark_cookie" placeholder="从浏览器复制完整 Cookie">
+        <div class="help">登录 pan.quark.cn 后，F12 → Network → 任意请求 → Cookie</div>
+    </div>
+    
+    <div class="form-group">
+        <label>夸克资源存储目录 FID</label>
+        <input type="text" id="quark_save_dir_fid" placeholder="例如：abc123def456...">
+        <div class="help">
+            如何获取：<br>
+            1. 在夸克网盘创建存储目录（如"我的影视"）<br>
+            2. 打开浏览器开发者工具（F12）<br>
+            3. 在网盘中点击该目录<br>
+            4. 在 Network 找到请求，查看 URL 或响应中的 fid
+        </div>
+    </div>
+    
+    <button onclick="saveConfig()">💾 保存配置</button>
+    <div id="result" class="success"></div>
+    
+    <hr style="margin: 40px 0;">
+    
+    <h2>📁 如何获取目录 FID</h2>
+    <ol>
+        <li>在夸克网盘中创建一个目录（如"我的影视"）</li>
+        <li>按 F12 打开开发者工具</li>
+        <li>切换到 Network 标签</li>
+        <li>在网盘中点击该目录</li>
+        <li>找到请求 URL 包含 <code>/file/sort</code> 的请求</li>
+        <li>请求参数中的 <code>pdir_fid</code> 就是目录 FID</li>
+    </ol>
+    
+    <script>
+        // 加载配置
+        fetch('/api/config')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('quark_cookie').value = data.quark_cookie || '';
+                document.getElementById('quark_save_dir_fid').value = data.quark_save_dir_fid || '';
+            });
+        
+        // 保存配置
+        function saveConfig() {
+            const config = {
+                quark_cookie: document.getElementById('quark_cookie').value,
+                quark_save_dir_fid: document.getElementById('quark_save_dir_fid').value
+            };
+            
+            fetch('/api/config', {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config)
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('result').textContent = '✅ 配置已保存';
+                setTimeout(() => {
+                    document.getElementById('result').textContent = '';
+                }, 3000);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+#!/bin/bash
+LOG="${TRIM_TEMP_LOGFILE:-/tmp/app_install_callback.log}"
+exec >> "$LOG" 2>&1
+set -x
+
+mkdir -p "${TRIM_PKGVAR}"
+
+APP_PORT="${custom_port:-8088}"
+echo "APP_PORT='${APP_PORT}'" > "${TRIM_PKGVAR}/port.conf"
+
+exit 0

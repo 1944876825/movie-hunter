@@ -1,0 +1,6 @@
+#!/bin/bash
+LOG="${TRIM_TEMP_LOGFILE:-/tmp/app_uninstall_callback.log}"
+exec >> "$LOG" 2>&1
+set -x
+
+exit 0

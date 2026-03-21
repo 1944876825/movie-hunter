@@ -1,0 +1,16 @@
+{
+    ".url": {
+        "movie.hunter.Application": {
+            "title": "MovieHunter",
+            "icon": "images/icon_{0}.png",
+            "type": "url",
+            "protocol": "http",
+            "port": "${custom_port}",
+            "url": "/",
+            "allUsers": true,
+            "control": {
+                "portPerm": "editable"
+            }
+        }
+    }
+}

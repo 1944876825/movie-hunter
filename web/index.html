@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieHunter - 影视资源搜刮下载</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#0a0a14', 800: '#0f0f1a', 700: '#161625', 600: '#1e1e32', 500: '#2a2a42' },
+                        accent: { DEFAULT: '#e74c3c', light: '#ff6b5a', dark: '#c0392b' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0a0a14;
+            color: #e2e8f0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f0f1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a42;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a3a52;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .dot-pulse span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e74c3c;
+            animation: pulse-dot 1.4s infinite ease-in-out both;
+        }
+
+        .dot-pulse span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot-pulse span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        .sidebar-link {
+            transition: all 0.15s ease;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(231, 76, 60, 0.12);
+            color: #ff6b5a;
+        }
+
+        .card {
+            background: #161625;
+            border: 1px solid #1e1e32;
+            border-radius: 12px;
+            transition: all 0.15s ease;
+        }
+
+        .card:hover {
+            border-color: #2a2a42;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            transition: all 0.15s;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff6b5a, #e74c3c);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-secondary {
+            background: #1e1e32;
+            border: 1px solid #2a2a42;
+            transition: all 0.15s;
+        }
+
+        .btn-secondary:hover {
+            background: #2a2a42;
+            border-color: #3a3a52;
+        }
+
+        .input-dark {
+            background: #0f0f1a;
+            border: 1px solid #1e1e32;
+            color: #e2e8f0;
+        }
+
+        .input-dark:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.15);
+        }
+
+        .input-dark::placeholder {
+            color: #4a5568;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.3s ease-out;
+            max-width: 380px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: #161625;
+            border: 1px solid #2a2a42;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .progress-bar {
+            background: #1e1e32;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 6px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            background: linear-gradient(90deg, #e74c3c, #ff6b5a);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none !important;
+            }
+
+            .mobile-nav {
+                display: flex !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                padding-bottom: 80px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal Container -->
+    <div id="modal-container"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar fixed left-0 top-0 bottom-0 w-60 bg-dark-800 border-r border-dark-600 flex flex-col z-50">
+        <div class="p-5 flex items-center gap-3 border-b border-dark-600">
+            <div
+                class="w-9 h-9 rounded-lg bg-gradient-to-br from-accent to-accent-dark flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 0h10m-10 0H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-3" />
+                </svg>
+            </div>
+            <div>
+                <div class="font-bold text-white text-sm">MovieHunter</div>
+                <div class="text-xs text-gray-500">影视资源搜刮下载</div>
+            </div>
+        </div>
+        <nav class="flex-1 p-3 space-y-1" id="sidebar-nav">
+            <a href="#/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" />
+                </svg>
+                首页
+            </a>
+            <a href="#/search"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                搜索资源
+            </a>
+            <a href="#/save" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                转存链接
+            </a>
+            <a href="#/tasks" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                任务列表
+            </a>
+            <a href="#/cloud" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+                云盘浏览
+            </a>
+            <a href="#/sources"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                搜索源管理
+            </a>
+            <a href="#/settings"
+                class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400">
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                设置
+            </a>
+        </nav>
+        <div class="p-4 border-t border-dark-600">
+            <div class="text-xs text-gray-600 text-center">MovieHunter v1.0</div>
+        </div>
+    </aside>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav hidden fixed bottom-0 left-0 right-0 bg-dark-800 border-t border-dark-600 z-50 items-center justify-around px-2 py-2"
+        id="mobile-nav">
+        <a href="#/" class="flex flex-col items-center gap-0.5 px-2 py-1 text-gray-500 text-xs" data-mobile-link>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" />
+            </svg>
+            首页
+        </a>
+        <a href="#/search" class="flex flex-col items-center gap-0.5 px-2 py-1 text-gray-500 text-xs" data-mobile-link>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            搜索
+        </a>
+        <a href="#/tasks" class="flex flex-col items-center gap-0.5 px-2 py-1 text-gray-500 text-xs" data-mobile-link>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            任务
+        </a>
+        <a href="#/settings" class="flex flex-col items-center gap-0.5 px-2 py-1 text-gray-500 text-xs"
+            data-mobile-link>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            设置
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content ml-60 min-h-screen" id="app">
+        <!-- Dynamic content rendered here by JS router -->
+    </main>
+
+    <script>
+        // ============ Utilities ============
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+        const escHtml = (s) => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+        const html = (tag, attrs = {}, ...children) => {
+            const el = document.createElement(tag);
+            Object.entries(attrs).forEach(([k, v]) => {
+                if (k === 'class') el.className = v;
+                else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+                else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+                else if (k === 'innerHTML') el.innerHTML = v;
+                else el.setAttribute(k, v);
+            });
+            children.forEach(c => { if (typeof c === 'string') el.appendChild(document.createTextNode(c)); else if (c) el.appendChild(c); });
+            return el;
+        };
+
+        // Toast
+        function toast(msg, type = 'info', duration = 3000) {
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            $('#toast-container').appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(100px)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, duration);
+        }
+
+        // Confirm Modal
+        function confirmModal(title, msg) {
+            return new Promise((resolve) => {
+                const overlay = html('div', { class: 'modal-overlay', onclick: (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } } });
+                const content = html('div', { class: 'modal-content p-6' });
+                content.innerHTML = `
+                <h3 class="text-lg font-semibold text-white mb-2">${title}</h3>
+                <p class="text-gray-400 text-sm mb-6">${msg}</p>
+                <div class="flex gap-3 justify-end">
+                    <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" id="modal-cancel">取消</button>
+                    <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" id="modal-confirm">确认</button>
+                </div>`;
+                overlay.appendChild(content);
+                $('#modal-container').appendChild(overlay);
+                content.querySelector('#modal-cancel').onclick = () => { overlay.remove(); resolve(false); };
+                content.querySelector('#modal-confirm').onclick = () => { overlay.remove(); resolve(true); };
+            });
+        }
+
+        // Modal
+        function openModal(title, bodyHTML, actions = '') {
+            const overlay = html('div', { class: 'modal-overlay', onclick: (e) => { if (e.target === overlay) overlay.remove(); } });
+            const content = html('div', { class: 'modal-content' });
+            content.innerHTML = `
+            <div class="flex items-center justify-between p-5 border-b border-dark-600">
+                <h3 class="text-lg font-semibold text-white">${title}</h3>
+                <button class="text-gray-500 hover:text-white p-1" onclick="this.closest('.modal-overlay').remove()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5">${bodyHTML}</div>
+            ${actions ? `<div class="flex gap-3 justify-end p-5 border-t border-dark-600">${actions}</div>` : ''}`;
+            overlay.appendChild(content);
+            $('#modal-container').appendChild(overlay);
+            return overlay;
+        }
+
+        // API Helper
+        async function api(method, path, body = null) {
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            const res = await fetch(path, opts);
+            if (!res.ok) throw new Error(`API Error ${res.status}`);
+            return res.json();
+        }
+
+        // Status Badge
+        function statusBadge(status) {
+            const colors = { pending: 'bg-yellow-500/20 text-yellow-400', saving: 'bg-blue-500/20 text-blue-400', downloading: 'bg-purple-500/20 text-purple-400', organizing: 'bg-orange-500/20 text-orange-400', done: 'bg-green-500/20 text-green-400', failed: 'bg-red-500/20 text-red-400', running: 'bg-blue-500/20 text-blue-400', success: 'bg-green-500/20 text-green-400' };
+            const labels = { pending: '等待中', saving: '转存中', downloading: '下载中', organizing: '整理中', done: '完成', failed: '失败', running: '运行中', success: '成功' };
+            return `<span class="badge ${colors[status] || 'bg-gray-500/20 text-gray-400'}">${labels[status] || status}</span>`;
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '-';
+            const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            while (bytes >= 1024 && i < u.length - 1) { bytes /= 1024; i++; }
+            return bytes.toFixed(i > 0 ? 1 : 0) + ' ' + u[i];
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function loadingHTML() {
+            return `<div class="flex items-center justify-center py-20"><div class="dot-pulse"><span></span><span></span><span></span></div></div>`;
+        }
+
+        // ============ Router ============
+        const routes = {
+            '/': renderDashboard,
+            '/search': renderSearch,
+            '/save': renderSaveLink,
+            '/tasks': renderTasks,
+            '/cloud': renderCloud,
+            '/sources': renderSources,
+            '/settings': renderSettings,
+        };
+
+        function navigate(hash) {
+            window.location.hash = hash;
+        }
+
+        let _currentRoute = '';
+
+        function router() {
+            const hash = window.location.hash.slice(1) || '/';
+            if (hash === _currentRoute) return;
+            _currentRoute = hash;
+            const route = routes[hash] || renderDashboard;
+            // Update active sidebar
+            $$('#sidebar-nav a').forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === '#' + hash);
+            });
+            // Update mobile nav
+            $$('[data-mobile-link]').forEach(a => {
+                const isActive = a.getAttribute('href') === '#' + hash;
+                a.classList.toggle('text-accent', isActive);
+                a.classList.toggle('text-gray-500', !isActive);
+            });
+            // Render
+            const app = $('#app');
+            app.innerHTML = '';
+            app.className = 'main-content ml-60 min-h-screen fade-in';
+            route(app);
+        }
+
+        window.addEventListener('hashchange', router);
+        window.addEventListener('load', router);
+
+        // ============ Pages ============
+
+        // ---------- Dashboard ----------
+        async function renderDashboard(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-6xl mx-auto">
+                <h1 class="text-2xl font-bold text-white mb-6">首页</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="dash-stats">${loadingHTML()}</div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-white">最近任务</h2>
+                            <a href="#/tasks" class="text-accent text-sm hover:text-accent-light">查看全部</a>
+                        </div>
+                        <div id="dash-tasks" class="space-y-3">${loadingHTML()}</div>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-white mb-4">快速搜索</h2>
+                        <div class="card p-5">
+                            <div class="relative">
+                                <input type="text" id="dash-search-input" class="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="输入影片名称搜索..." onkeydown="if(event.key==='Enter')document.getElementById('dash-search-btn').click()">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                            <button id="dash-search-btn" class="btn-primary w-full mt-3 py-2.5 rounded-xl text-sm text-white font-medium">搜索</button>
+                        </div>
+                        <div class="card p-5 mt-4">
+                            <h3 class="text-sm font-medium text-gray-300 mb-3">快速转存</h3>
+                            <a href="#/save" class="btn-secondary block text-center py-2.5 rounded-xl text-sm text-gray-300">粘贴链接转存</a>
+                        </div>
+                        <div class="card p-5 mt-4">
+                            <h3 class="text-sm font-medium text-gray-300 mb-3">快捷入口</h3>
+                            <a href="#/cloud" class="btn-secondary block text-center py-2.5 rounded-xl text-sm text-gray-300 mb-2">☁️ 云盘浏览</a>
+                            <a href="#/sources" class="btn-secondary block text-center py-2.5 rounded-xl text-sm text-gray-300">🔧 搜索源管理</a>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+            $('#dash-search-btn').onclick = () => {
+                const kw = $('#dash-search-input').value.trim();
+                if (kw) navigate('#/search?keyword=' + encodeURIComponent(kw));
+            };
+
+            // Load stats
+            try {
+                const [config, tasks] = await Promise.all([api('GET', '/api/config'), api('GET', '/api/tasks')].map(p => p.catch(() => ({}))));
+                const taskList = tasks.tasks || tasks.data || tasks || [];
+                const totalCount = Array.isArray(taskList) ? taskList.length : 0;
+                const doneCount = Array.isArray(taskList) ? taskList.filter(t => t.status === 'done').length : 0;
+                const failedCount = Array.isArray(taskList) ? taskList.filter(t => t.status === 'failed').length : 0;
+                const runningCount = Array.isArray(taskList) ? taskList.filter(t => ['pending', 'saving', 'downloading', 'organizing'].includes(t.status)).length : 0;
+                const cookieSet = !!(config.quark_cookie);
+                const dirSet = !!(config.quark_save_dir_fid);
+
+                $('#dash-stats').innerHTML = `
+                <div class="card p-5"><div class="flex items-center justify-between"><div><div class="text-sm text-gray-400 mb-1">服务状态</div><div class="text-2xl font-bold text-green-400">运行中</div></div><div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div></div></div>
+                <div class="card p-5"><div class="flex items-center justify-between"><div><div class="text-sm text-gray-400 mb-1">总任务数</div><div class="text-2xl font-bold text-white">${totalCount}</div></div><div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div></div></div>
+                <div class="card p-5"><div class="flex items-center justify-between"><div><div class="text-sm text-gray-400 mb-1">运行中/完成</div><div class="text-2xl font-bold text-blue-400">${runningCount} <span class="text-gray-600 text-lg">/</span> <span class="text-green-400">${doneCount}</span></div></div><div class="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center"><svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div></div></div>
+                <div class="card p-5"><div class="flex items-center justify-between"><div><div class="text-sm text-gray-400 mb-1">夸克配置</div><div class="text-sm font-medium ${cookieSet ? 'text-green-400' : 'text-yellow-400'}">${cookieSet ? (dirSet ? '已配置' : '缺存储目录') : '未配置'}</div></div><div class="w-10 h-10 rounded-lg ${cookieSet ? 'bg-green-500/20' : 'bg-yellow-500/20'} flex items-center justify-center"><svg class="w-5 h-5 ${cookieSet ? 'text-green-400' : 'text-yellow-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div></div></div>`;
+
+                const recentTasks = Array.isArray(taskList) ? taskList.slice(0, 5) : [];
+                if (recentTasks.length === 0) {
+                    $('#dash-tasks').innerHTML = `<div class="card p-8 text-center text-gray-500 text-sm">暂无任务</div>`;
+                } else {
+                    $('#dash-tasks').innerHTML = recentTasks.map(t => `
+                    <div class="card p-4 flex items-center justify-between">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-medium text-white truncate">${t.media_name || t.keyword || t.id}</div>
+                            <div class="text-xs text-gray-500 mt-1">${formatDate(t.created_at)}${t.type ? ' &middot; ' + t.type : ''}</div>
+                        </div>
+                        ${statusBadge(t.status)}
+                    </div>`).join('');
+                }
+            } catch (e) {
+                $('#dash-stats').innerHTML = `<div class="card p-8 text-center text-red-400 text-sm">加载失败: ${e.message}</div>`;
+            }
+        }
+
+        // ---------- Search ----------
+        let searchState = { results: [], keyword: '', loading: false };
+
+        async function renderSearch(app) {
+            const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
+            const initKeyword = params.get('keyword') || searchState.keyword;
+
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-6xl mx-auto">
+                <h1 class="text-2xl font-bold text-white mb-6">搜索资源</h1>
+                <div class="flex gap-3 mb-6">
+                    <div class="relative flex-1">
+                        <input type="text" id="search-input" class="input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="输入影片名称、关键词..." value="${initKeyword}" onkeydown="if(event.key==='Enter')window._doSearch()">
+                        <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <div class="relative min-w-[120px]" id="provider-dropdown-wrap">
+                        <button id="provider-dropdown-btn" class="input-dark px-4 py-3 rounded-xl text-sm w-full text-left flex items-center justify-between gap-2">
+                            <span id="provider-label">全部来源</span>
+                            <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="provider-dropdown" class="hidden absolute top-full left-0 right-0 mt-1 bg-dark-600 border border-dark-500 rounded-xl shadow-xl z-50 py-1 max-h-60 overflow-auto">
+                        </div>
+                    </div>
+                    <button id="search-btn" class="btn-primary px-6 py-3 rounded-xl text-sm text-white font-medium whitespace-nowrap">搜索</button>
+                </div>
+                <div id="search-results">
+                    ${searchState.results.length > 0 ? renderSearchResults(searchState.results) : `
+                    <div class="text-center py-20 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <p class="text-sm">输入关键词开始搜索影视资源</p>
+                    </div>`}
+                </div>
+            </div>`;
+
+            // 初始化来源下拉
+            const providerMap = {'quark':'夸克','ali':'阿里云盘','baidu':'百度网盘','bt':'BT','magnet':'磁力'};
+            let selectedProviders = [];
+            const providerDropdown = $('#provider-dropdown');
+            const providerLabel = $('#provider-label');
+            // 加载爬虫支持的来源
+            try {
+                const cdata = await api('GET', '/api/crawlers');
+                const crawlers = cdata.crawlers || cdata.data || cdata || [];
+                const seen = new Set();
+                crawlers.forEach(c => {
+                    const ps = typeof c.providers === 'string' ? c.providers.split(',') : (c.providers || []);
+                    ps.forEach(p => seen.add(p.trim()));
+                });
+                seen.forEach(p => { if (!providerMap[p]) providerMap[p] = p; });
+            } catch(e) {}
+            // 渲染选项
+            function renderProviderOptions() {
+                providerDropdown.innerHTML = `<div class="px-3 py-1.5 text-xs text-gray-500 cursor-pointer hover:bg-dark-500 rounded-lg mx-1 mt-1 ${selectedProviders.length===0?'text-accent':''}" data-v="">全部来源</div>` +
+                    Object.entries(providerMap).map(([k,v]) => `<div class="px-3 py-1.5 text-xs cursor-pointer hover:bg-dark-500 rounded-lg mx-1 flex items-center gap-2 ${selectedProviders.includes(k)?'text-accent':'text-gray-300'}" data-v="${k}"><span>${selectedProviders.includes(k)?'☑':'☐'}</span><span>${v}</span></div>`).join('');
+                providerDropdown.querySelectorAll('[data-v]').forEach(el => {
+                    el.onclick = (e) => {
+                        e.stopPropagation();
+                        const v = el.dataset.v;
+                        if (v === '') { selectedProviders = []; }
+                        else {
+                            const idx = selectedProviders.indexOf(v);
+                            if (idx >= 0) selectedProviders.splice(idx, 1);
+                            else selectedProviders.push(v);
+                        }
+                        updateProviderLabel();
+                        renderProviderOptions();
+                    };
+                });
+            }
+            function updateProviderLabel() {
+                providerLabel.textContent = selectedProviders.length === 0 ? '全部来源' : selectedProviders.map(p => providerMap[p]||p).join(', ');
+            }
+            renderProviderOptions();
+            $('#provider-dropdown-btn').onclick = (e) => {
+                e.stopPropagation();
+                providerDropdown.classList.toggle('hidden');
+            };
+            document.addEventListener('click', () => providerDropdown.classList.add('hidden'));
+
+            window._doSearch = doSearch;
+            window._getSelectedProviders = () => selectedProviders.slice();
+            $('#search-btn').onclick = doSearch;
+            if (initKeyword) doSearch();
+        }
+
+        async function doSearch() {
+            const keyword = $('#search-input').value.trim();
+            const providers = window._getSelectedProviders ? window._getSelectedProviders() : [];
+            if (!keyword) return;
+            searchState.keyword = keyword;
+            searchState.loading = true;
+            const el = $('#search-results');
+            el.innerHTML = loadingHTML();
+
+            try {
+                const body = { keyword };
+                if (providers.length > 0) body.provider = providers.join(',');
+                const data = await api('POST', '/api/skill/search', body);
+                searchState.results = data.results || [];
+                el.innerHTML = searchState.results.length > 0
+                    ? renderSearchResults(searchState.results)
+                    : `<div class="text-center py-20 text-gray-500"><p class="text-sm">未找到相关资源</p></div>`;
+            } catch (e) {
+                el.innerHTML = `<div class="text-center py-20 text-red-400 text-sm">搜索失败: ${e.message}</div>`;
+            } finally {
+                searchState.loading = false;
+            }
+        }
+
+        function renderSearchResults(results) {
+            return results.map(r => `
+            <div class="card p-5 mb-3">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-white font-medium truncate">${r.title || '未知标题'}</h3>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            ${r.source ? `<span class="badge bg-blue-500/20 text-blue-400">${r.source}</span>` : ''}
+                            ${r.provider ? `<span class="badge bg-purple-500/20 text-purple-400">${r.provider}</span>` : ''}
+                            ${r.quality ? `<span class="badge bg-orange-500/20 text-orange-400">${r.quality}</span>` : ''}
+                            ${r.size ? `<span class="badge bg-green-500/20 text-green-400">${r.size}</span>` : ''}
+                            ${r.type ? `<span class="badge bg-gray-500/20 text-gray-400">${r.type}</span>` : ''}
+                        </div>
+                        ${r.extract_code ? `<div class="text-xs text-gray-500 mt-2">提取码: <span class="text-yellow-400 font-mono">${r.extract_code}</span></div>` : ''}
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button class="btn-secondary px-3 py-2 rounded-lg text-xs text-gray-300" onclick="window._viewDetail('${r.id || ''}','${(r.share_url || '').replace(/'/g, "\\'")}','${r.extract_code || ''}')">详情</button>
+                        <button class="btn-primary px-3 py-2 rounded-lg text-xs text-white" onclick="window._quickSave('${r.id || ''}','${(r.share_url || '').replace(/'/g, "\\'")}','${r.extract_code || ''}','${(r.title || '').replace(/'/g, "\\'")}')">转存</button>
+                    </div>
+                </div>
+            </div>`).join('');
+        }
+
+        window._viewDetail = async function (id, shareUrl, extractCode) {
+            try {
+                const body = {};
+                if (id) body.search_id = id;
+                if (shareUrl) body.share_url = shareUrl;
+                if (extractCode) body.extract_code = extractCode;
+                if (!id && !shareUrl) { toast('缺少必要参数', 'error'); return; }
+                const data = await api('POST', '/api/skill/detail', body);
+                const files = data.files || [];
+                const bodyHTML = files.length > 0
+                    ? `<div class="space-y-2 max-h-96 overflow-y-auto">${files.map(f => `
+                    <div class="flex items-center justify-between py-2 px-3 rounded-lg bg-dark-800">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm text-white truncate">${f.file_name || f.name || '-'}</div>
+                            <div class="text-xs text-gray-500">${f.category ? f.category + ' &middot; ' : ''}${formatSize(f.size)}</div>
+                        </div>
+                    </div>`).join('')}</div>`
+                    : `<div class="text-center text-gray-500 py-8 text-sm">无文件信息</div>`;
+                openModal('文件详情', bodyHTML);
+            } catch (e) {
+                toast('获取详情失败: ' + e.message, 'error');
+            }
+        };
+
+        window._quickSave = async function (id, shareUrl, extractCode, title) {
+            try {
+                const body = {};
+                if (id) body.search_id = id;
+                if (shareUrl) body.share_url = shareUrl;
+                if (extractCode) body.extract_code = extractCode;
+                if (title) body.media_name = title;
+                const data = await api('POST', '/api/skill/save', body);
+                toast('任务已创建: ' + (data.task_id || ''), 'success');
+                navigate('#/tasks');
+            } catch (e) {
+                toast('转存失败: ' + e.message, 'error');
+            }
+        };
+
+        // ---------- Save Link ----------
+        let saveLinkState = { files: [], parsed: false, shareUrl: '', extractCode: '' };
+
+        async function renderSaveLink(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-4xl mx-auto">
+                <h1 class="text-2xl font-bold text-white mb-6">转存链接</h1>
+                <div class="card p-6 mb-6">
+                    <h2 class="text-sm font-semibold text-gray-300 mb-4">分享链接信息</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1.5">分享链接</label>
+                            <input type="text" id="save-share-url" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="粘贴夸克/阿里分享链接..." value="${saveLinkState.shareUrl}">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1.5">提取码</label>
+                            <input type="text" id="save-extract-code" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="提取码（可选）" value="${saveLinkState.extractCode}">
+                        </div>
+                    </div>
+                    <button id="parse-link-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm text-white font-medium">解析链接</button>
+                </div>
+                <div id="save-files-area"></div>
+                <div id="save-options-area" class="${saveLinkState.parsed ? '' : 'hidden'}">
+                    <div class="card p-6 mb-6">
+                        <h2 class="text-sm font-semibold text-gray-300 mb-4">转存设置</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">影片名称</label>
+                                <input type="text" id="save-media-name" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="自动从文件名解析">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">年份</label>
+                                <input type="text" id="save-year" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="如 2024">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">类型</label>
+                                <select id="save-media-type" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm">
+                                    <option value="movie">电影</option>
+                                    <option value="tv">电视剧</option>
+                                    <option value="anime">动漫</option>
+                                    <option value="variety">综艺</option>
+                                    <option value="documentary">纪录片</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">本地保存目录</label>
+                                <input type="text" id="save-local-dir" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="如 /media/movies">
+                            </div>
+                        </div>
+                        <button id="do-save-btn" class="btn-primary w-full mt-6 py-3 rounded-xl text-sm text-white font-medium">确认转存</button>
+                    </div>
+                </div>
+            </div>`;
+
+            $('#parse-link-btn').onclick = async () => {
+                const shareUrl = $('#save-share-url').value.trim();
+                const extractCode = $('#save-extract-code').value.trim();
+                if (!shareUrl) { toast('请输入分享链接', 'error'); return; }
+                saveLinkState.shareUrl = shareUrl;
+                saveLinkState.extractCode = extractCode;
+                const area = $('#save-files-area');
+                area.innerHTML = loadingHTML();
+
+                try {
+                    const data = await api('POST', '/api/skill/parse_link', { share_url: shareUrl, extract_code: extractCode });
+                    saveLinkState.files = data.files || [];
+                    saveLinkState.parsed = true;
+                    area.innerHTML = saveLinkState.files.length > 0
+                        ? `<div class="card p-6"><h2 class="text-sm font-semibold text-gray-300 mb-4">文件列表 (${saveLinkState.files.length})</h2><div class="space-y-2 max-h-80 overflow-y-auto">${saveLinkState.files.map(f => `
+                        <label class="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-dark-600 cursor-pointer">
+                            <input type="checkbox" class="save-file-cb accent-accent" value="${f.fid || f.file_name || ''}" checked>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-sm text-white truncate">${f.file_name || f.name || '-'}</div>
+                                <div class="text-xs text-gray-500">${f.category ? f.category + ' &middot; ' : ''}${formatSize(f.size)}</div>
+                            </div>
+                        </label>`).join('')}</div></div>`
+                        : `<div class="card p-8 text-center text-gray-500 text-sm">未找到文件</div>`;
+                    $('#save-options-area').classList.remove('hidden');
+                } catch (e) {
+                    area.innerHTML = `<div class="card p-8 text-center text-red-400 text-sm">解析失败: ${e.message}</div>`;
+                }
+            };
+
+            $('#do-save-btn').onclick = async () => {
+                const shareUrl = $('#save-share-url').value.trim();
+                const extractCode = $('#save-extract-code').value.trim();
+                const selectedFiles = [...$$('.save-file-cb:checked')].map(cb => cb.value);
+                const body = { share_url: shareUrl, extract_code: extractCode, files: selectedFiles };
+                const mediaName = $('#save-media-name').value.trim();
+                const year = $('#save-year').value.trim();
+                const mediaType = $('#save-media-type').value;
+                const localDir = $('#save-local-dir').value.trim();
+                if (mediaName) body.media_name = mediaName;
+                if (year) body.year = year;
+                if (mediaType) body.media_type = mediaType;
+                if (localDir) body.local_dir = localDir;
+
+                try {
+                    const data = await api('POST', '/api/skill/save_link', body);
+                    toast('转存任务已创建: ' + (data.task_id || ''), 'success');
+                    saveLinkState = { files: [], parsed: false, shareUrl: '', extractCode: '' };
+                    navigate('#/tasks');
+                } catch (e) {
+                    toast('转存失败: ' + e.message, 'error');
+                }
+            };
+        }
+
+        // ---------- Tasks ----------
+        let taskPollTimer = null;
+        let taskTabFilter = 'all';
+
+        async function renderTasks(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-white">任务列表</h1>
+                    <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="window._refreshTasks()">刷新</button>
+                </div>
+                <div class="flex gap-2 mb-6 flex-wrap" id="task-tabs">
+                    <button class="task-tab px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-tab="download" onclick="window._switchTab('download')">⬇️ 下载</button>
+                    <button class="task-tab px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-tab="save" onclick="window._switchTab('save')">📥 转存</button>
+                    <button class="task-tab px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-tab="save_link" onclick="window._switchTab('save_link')">🔗 转存链接</button>
+                </div>
+                <div id="tasks-list">${loadingHTML()}</div>
+            </div>`;
+
+            window._refreshTasks = loadTasks;
+            window._switchTab = switchTab;
+            switchTab('download');
+            await loadTasks();
+        }
+
+        function switchTab(tab) {
+            taskTabFilter = tab;
+            document.querySelectorAll('.task-tab').forEach(el => {
+                const isActive = el.dataset.tab === tab;
+                el.className = 'task-tab px-4 py-2 rounded-lg text-sm font-medium transition-colors ' +
+                    (isActive ? 'bg-accent text-white' : 'btn-secondary text-gray-400');
+            });
+            loadTasks();
+        }
+
+        function getTaskName(t) {
+            try {
+                const p = JSON.parse(t.params || '{}');
+                if (p.names && p.names.length > 0) return p.names.join(', ');
+                if (p.media_name) return p.media_name;
+                if (p.share_url) return p.share_url.substring(0, 50) + (p.share_url.length > 50 ? '...' : '');
+                if (p.keyword) return p.keyword;
+            } catch (e) { }
+            return t.id.substring(0, 8) + '...';
+        }
+
+        function getTaskTypeLabel(type) {
+            const map = { 'download': '⬇️ 下载', 'save': '📥 转存', 'save_link': '🔗 转存链接' };
+            return map[type] || type;
+        }
+
+        async function loadTasks() {
+            const el = $('#tasks-list');
+            if (!el) return;
+            try {
+                const data = await api('GET', '/api/tasks');
+                let tasks = data.tasks || data.data || data || [];
+                if (!Array.isArray(tasks)) tasks = [];
+
+                if (taskTabFilter !== 'all') {
+                    tasks = tasks.filter(t => t.type === taskTabFilter);
+                }
+
+                if (tasks.length === 0) {
+                    el.innerHTML = `<div class="card p-12 text-center text-gray-500 text-sm">${taskTabFilter === 'all' ? '暂无任务' : '该分类下暂无任务'}</div>`;
+                    stopTaskPoll();
+                    return;
+                }
+                el.innerHTML = tasks.map(t => {
+                    const name = escHtml(getTaskName(t));
+                    const errorMsg = t.error || '';
+                    const progressHtml = t.progress !== undefined && t.status !== 'done' && t.status !== 'failed'
+                        ? `<div class="flex items-center gap-3 mt-3"><div class="progress-bar flex-1"><div class="progress-bar-fill" style="width: ${t.progress}%"></div></div><span class="text-xs text-gray-500">${t.progress}%</span></div>`
+                        : '';
+                    return `<div class="card px-4 py-3 mb-2 cursor-pointer hover:border-gray-600 transition-colors" onclick="window._showTaskDetail('${t.id}')">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm text-white truncate">${name}</span>
+                            ${statusBadge(t.status)}
+                        </div>
+                        <button class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-dark-600 text-gray-500 hover:text-white transition-colors shrink-0" onclick="window._showTaskDetail('${t.id}')">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="4" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="16" r="1.5"/></svg>
+                        </button>
+                    </div>
+                    ${progressHtml}
+                </div>`;
+                }).join('');
+                window._showTaskDetail = showTaskDetail;
+
+                // 有进行中的任务时自动轮询（检查所有任务，不只是当前 tab）
+                const allTasks = (data.tasks || data.data || data || []);
+                const running = Array.isArray(allTasks) && allTasks.some(t => ['pending', 'saving', 'downloading', 'organizing'].includes(t.status));
+                if (running) { startTaskPoll(); } else { stopTaskPoll(); }
+            } catch (e) {
+                el.innerHTML = `<div class="card p-8 text-center text-red-400 text-sm">加载失败: ${e.message}</div>`;
+            }
+        }
+
+        function startTaskPoll() {
+            if (taskPollTimer) return;
+            taskPollTimer = setInterval(loadTasks, 3000);
+        }
+
+        function stopTaskPoll() {
+            if (taskPollTimer) { clearInterval(taskPollTimer); taskPollTimer = null; }
+        }
+
+        window._deleteTask = async function (id) {
+            try {
+                await api('DELETE', `/api/tasks/${id}`);
+                toast('任务已删除', 'success');
+                loadTasks();
+            } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+        };
+
+        window._retryTask = async function (id) {
+            try {
+                await api('POST', `/api/tasks/${id}/retry`);
+                toast('任务已重新提交', 'success');
+                loadTasks();
+            } catch (e) { toast('重试失败: ' + e.message, 'error'); }
+        };
+        window._stopTask = async function (id) {
+            try {
+                await api('POST', `/api/tasks/${id}/stop`);
+                toast('任务已停止', 'success');
+                loadTasks();
+            } catch (e) { toast('停止失败: ' + e.message, 'error'); }
+        };
+
+        async function showTaskDetail(id) {
+            let t;
+            try {
+                const data = await api('GET', `/api/tasks/${id}`);
+                t = data.data || data;
+            } catch (e) { toast('获取详情失败', 'error'); return; }
+
+            const name = getTaskName(t);
+            const typeLabel = getTaskTypeLabel(t.type);
+            let paramsInfo = '';
+            try {
+                const p = JSON.parse(t.params || '{}');
+                const entries = Object.entries(p).filter(([k, v]) => v && k !== 'fids');
+                if (entries.length > 0) {
+                    paramsInfo = entries.map(([k, v]) => `<div class="flex justify-between py-1.5 border-b border-dark-600"><span class="text-gray-500 text-xs">${escHtml(k)}</span><span class="text-gray-300 text-xs text-right max-w-[60%] truncate">${escHtml(String(v))}</span></div>`).join('');
+                }
+            } catch (e) { }
+
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 z-50 flex items-end justify-center';
+            overlay.innerHTML = `
+            <div class="absolute inset-0 bg-black/60" onclick="this.parentElement.remove()"></div>
+            <div class="relative w-full max-w-lg bg-dark-700 rounded-t-2xl p-6 pb-8 fade-in" style="animation:slideUp .25s ease-out">
+                <div class="w-10 h-1 bg-gray-600 rounded-full mx-auto mb-5"></div>
+                <h3 class="text-white font-semibold truncate mb-1">${escHtml(name)}</h3>
+                <div class="flex items-center gap-2 mb-4">${statusBadge(t.status)}<span class="text-xs text-gray-500">${typeLabel}</span></div>
+                ${t.error ? `<div class="card p-3 mb-4 ${t.status === 'done' ? 'border-green-500/20' : 'border-red-500/20'}"><p class="text-xs ${t.status === 'done' ? 'text-green-400' : 'text-red-400'}">${escHtml(t.error)}</p></div>` : ''}
+                ${paramsInfo ? `<div class="mb-4">${paramsInfo}</div>` : ''}
+                ${t.progress !== undefined && t.status !== 'done' && t.status !== 'failed' ? `<div class="mb-4"><div class="progress-bar"><div class="progress-bar-fill" style="width:${t.progress}%"></div></div><div class="text-xs text-gray-500 text-center mt-1">${t.progress}%</div></div>` : ''}
+                <div class="flex gap-3 mt-5">
+                    ${t.status === 'downloading' || t.status === 'pending' ? `<button class="flex-1 btn-secondary py-2.5 rounded-xl text-sm text-yellow-400" onclick="window._stopTask('${t.id}');this.closest('.fixed').remove()">停止任务</button>` : ''}
+                    ${t.status === 'failed' ? `<button class="flex-1 btn-secondary py-2.5 rounded-xl text-sm text-gray-300" onclick="window._retryTask('${t.id}');this.closest('.fixed').remove()">重试任务</button>` : ''}
+                    <button class="flex-1 py-2.5 rounded-xl text-sm text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-colors" onclick="window._deleteTask('${t.id}');this.closest('.fixed').remove()">删除任务</button>
+                </div>
+            </div>`;
+
+            // 添加 slideUp 动画
+            if (!document.getElementById('sheet-style')) {
+                const s = document.createElement('style');
+                s.id = 'sheet-style';
+                s.textContent = '@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}';
+                document.head.appendChild(s);
+            }
+
+            document.body.appendChild(overlay);
+        }
+
+        // ---------- Cloud ----------
+        let cloudState = { files: [], path: [], loading: false, rootName: '网盘' };
+
+        async function renderCloud(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-white">云盘浏览</h1>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="window._loadQuarkSpace()">空间信息</button>
+                    </div>
+                </div>
+                <div id="cloud-breadcrumb" class="flex items-center gap-2 mb-4 text-sm flex-wrap">
+                    <a href="#" class="text-gray-400 hover:text-accent" onclick="window._cloudNav(-1);return false;">根目录</a>
+                </div>
+                <div id="cloud-content">${loadingHTML()}</div>
+            </div>`;
+
+            window._cloudNav = cloudNav;
+            window._loadQuarkSpace = loadQuarkSpace;
+            cloudState.path = [];
+            // 读取存储目录名称
+            const cloudConfig = await api('GET', '/api/config').catch(() => ({}));
+            if (cloudConfig.quark_save_dir_name) cloudState.rootName = cloudConfig.quark_save_dir_name;
+            // 存储目录即为根目录，不暴露网盘其他内容
+            await loadCloudFiles('0', true);
+        }
+
+        async function loadCloudFiles(parentFid, isRoot = false) {
+            const el = $('#cloud-content');
+            if (!el) return;
+            el.innerHTML = loadingHTML();
+            try {
+                // 根目录使用配置的存储目录 FID
+                let fid = parentFid;
+                if (isRoot) {
+                    const config = await api('GET', '/api/config').catch(() => ({}));
+                    fid = config.quark_save_dir_fid || '0';
+                    if (!fid) {
+                        el.innerHTML = '<div class="card p-8 text-center"><p class="text-gray-400 text-sm">请先在设置中配置存储目录 FID</p><a href="#/settings" class="text-accent text-sm mt-2 inline-block">去设置</a></div>';
+                        return;
+                    }
+                }
+                const data = await api('GET', '/api/quark/files?pdir_fid=' + encodeURIComponent(fid));
+                if (data.error) {
+                    el.innerHTML = '<div class="card p-8 text-center text-red-400 text-sm">' + escHtml(data.error) + '</div>';
+                    return;
+                }
+                cloudState.files = data.list || [];
+                renderCloudBreadcrumb();
+                if (cloudState.files.length === 0) {
+                    el.innerHTML = '<div class="card p-8 text-center text-gray-500 text-sm">此目录为空</div>';
+                    return;
+                }
+
+                // 下载状态
+                const selectedFiles = [];
+                let selectingMode = false;
+
+                const renderFileList = () => {
+                    el.innerHTML = '<div class="space-y-1">' +
+                        (selectedFiles.length > 0
+                            ? '<div class="flex items-center gap-2 mb-3 px-1"><span class="text-sm text-gray-400">已选 ' + selectedFiles.length + ' 个文件</span>' +
+                            '<button class="btn-primary px-4 py-1.5 rounded-lg text-xs text-white" onclick="window._cloudDownloadSelected()">下载选中</button>' +
+                            '<button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-gray-400" onclick="window._cloudClearSelection()">取消</button></div>'
+                            : '') +
+                        cloudState.files.map((f, i) => {
+                            const isDir = !f.file;
+                            const isSelected = selectedFiles.includes(i);
+                            const icon = isDir
+                                ? '<svg class="w-5 h-5 text-yellow-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>'
+                                : '<svg class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>';
+                            const size = isDir ? '' : '<span class="text-xs text-gray-600">' + formatSize(f.size) + '</span>';
+                            const bgClass = isSelected ? 'bg-accent/10 border border-accent/30' : 'hover:bg-dark-600';
+                            const click = isDir
+                                ? 'onclick="window._cloudOpenDir(' + i + ')"'
+                                : 'onclick="window._cloudSelectFile(' + i + ')"';
+                            const checkIcon = !isDir
+                                ? '<svg class="w-4 h-4 shrink-0 ' + (isSelected ? 'text-accent' : 'text-gray-600') + '" fill="' + (isSelected ? 'currentColor' : 'none') + '" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>'
+                                : '';
+                            const dlBtn = !isDir
+                                ? '<button class="btn-secondary px-2 py-1 rounded text-xs text-gray-400 hover:text-white shrink-0" onclick="event.stopPropagation();window._cloudDownloadSingle(' + i + ')"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>'
+                                : '<button class="btn-secondary px-2 py-1 rounded text-xs text-yellow-500 hover:text-yellow-400 shrink-0" onclick="event.stopPropagation();window._cloudDownloadDir(' + i + ')" title="下载整个目录"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>';
+                            return '<div class="flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-colors ' + bgClass + '" ' + click + '>' +
+                                checkIcon +
+                                icon +
+                                '<span class="flex-1 text-sm ' + (isDir ? 'text-gray-200' : 'text-gray-400') + ' truncate">' + escHtml(f.file_name) + '</span>' +
+                                size +
+                                dlBtn +
+                                '</div>';
+                        }).join('') + '</div>';
+                    window._cloudDownloadDir = cloudDownloadDir;
+                    window._cloudOpenDir = cloudOpenDir;
+                    window._cloudSelectFile = cloudSelectFile;
+                    window._cloudDownloadSingle = cloudDownloadSingle;
+                    window._cloudDownloadSelected = cloudDownloadSelected;
+                    window._cloudClearSelection = () => { selectedFiles.length = 0; renderFileList(); };
+                };
+
+                function cloudSelectFile(index) {
+                    const idx = selectedFiles.indexOf(index);
+                    if (idx >= 0) { selectedFiles.splice(idx, 1); }
+                    else { selectedFiles.push(index); }
+                    renderFileList();
+                }
+
+                async function cloudDownloadSingle(index) {
+                    const f = cloudState.files[index];
+                    if (!f) return;
+                    await doCloudDownload([f], [f.file_name]);
+                }
+
+                async function cloudDownloadDir(index) {
+                    const f = cloudState.files[index];
+                    if (!f || f.file) return;
+                    let config;
+                    try { config = await api('GET', '/api/config'); } catch { config = {}; }
+                    const dirs = typeof config.download_dirs === 'string' ? JSON.parse(config.download_dirs || '[]') : (config.download_dirs || []);
+                    if (!dirs.length) {
+                        toast('请先在设置中添加存储位置', 'error'); return;
+                    }
+                    showDirDownloadDialog(dirs, f);
+                }
+
+                function showDirDownloadDialog(dirs, dirInfo) {
+                    const overlay = document.createElement('div');
+                    overlay.className = 'modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50';
+                    overlay.innerHTML = `
+                        <div class="bg-dark-800 rounded-2xl p-6 w-96 max-w-[90vw] border border-dark-600">
+                            <h3 class="text-lg font-semibold text-white mb-1">下载目录</h3>
+                            <p class="text-xs text-gray-500 mb-4">📁 ${escHtml(dirInfo.file_name)}</p>
+                            <div class="space-y-2 mb-4" id="dl-dir-options">
+                                ${dirs.map((d, i) => `
+                                    <label class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all hover:bg-dark-700 ${i===0?'bg-dark-700 ring-1 ring-accent/50':''}" data-idx="${i}">
+                                        <input type="radio" name="dl-dir" value="${i}" ${i===0?'checked':''} class="accent-blue-500">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-sm font-medium text-white">${escHtml(d.name)}</div>
+                                            <div class="text-xs text-gray-500 truncate">${escHtml(d.path)}</div>
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <div class="flex gap-2 justify-end">
+                                <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" id="dl-confirm">下载</button>
+                            </div>
+                        </div>`;
+                    document.body.appendChild(overlay);
+                    overlay.querySelectorAll('#dl-dir-options label').forEach(label => {
+                        label.addEventListener('click', () => {
+                            overlay.querySelectorAll('#dl-dir-options label').forEach(l => l.classList.remove('bg-dark-700', 'ring-1', 'ring-accent/50'));
+                            label.classList.add('bg-dark-700', 'ring-1', 'ring-accent/50');
+                        });
+                    });
+                    overlay.querySelector('#dl-confirm').onclick = async () => {
+                        const idx = parseInt(overlay.querySelector('input[name="dl-dir"]:checked').value);
+                        const dir = dirs[idx];
+                        const localDir = dir.path + '/' + dirInfo.file_name;
+                        overlay.remove();
+                        toast('正在扫描目录 ' + dirInfo.file_name + '...', 'info');
+                        try {
+                            const result = await api('POST', '/api/quark/download', {
+                                dir_fid: dirInfo.fid,
+                                dir_name: dirInfo.file_name,
+                                local_dir: localDir,
+                            });
+                            if (result.task_id) {
+                                toast('下载任务已创建（' + (result.total || '?') + ' 个文件），可在任务页面查看进度', 'success');
+                            } else if (result.error) {
+                                toast(result.error, 'error');
+                            }
+                        } catch (e) { toast('下载失败: ' + e.message, 'error'); }
+                    };
+                }
+
+                async function cloudDownloadSelected() {
+                    const files = selectedFiles.map(i => cloudState.files[i]).filter(Boolean);
+                    if (files.length === 0) { toast('请先选择文件', 'error'); return; }
+                    await doCloudDownload(files, files.map(f => f.file_name));
+                }
+
+                renderFileList();
+            } catch (e) {
+                el.innerHTML = '<div class="card p-8 text-center text-red-400 text-sm">加载失败: ' + escHtml(e.message) + '</div>';
+            }
+        }
+
+        async function doCloudDownload(files, names) {
+            let config;
+            try { config = await api('GET', '/api/config'); } catch { config = {}; }
+            let dirs = config.download_dirs || [];
+            if (typeof dirs === 'string') dirs = JSON.parse(dirs || '[]');
+            if (!dirs.length) {
+                toast('请先在设置中添加存储位置', 'error'); return;
+            }
+            // 自动提取子目录名：取第一个文件的文件名去掉扩展名
+            let subDir = '';
+            if (names.length === 1) {
+                subDir = names[0].replace(/\.[^.]+$/, '');
+            } else if (cloudState.path.length > 0) {
+                subDir = cloudState.path[cloudState.path.length - 1].name;
+            }
+            showDownloadDialog(dirs, subDir, files, names);
+        }
+
+        function showDownloadDialog(dirs, subDir, files, names) {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50';
+            overlay.innerHTML = `
+                <div class="bg-dark-800 rounded-2xl p-6 w-96 max-w-[90vw] border border-dark-600">
+                    <h3 class="text-lg font-semibold text-white mb-4">选择下载位置</h3>
+                    <div class="space-y-2 mb-4" id="dl-dir-options">
+                        ${dirs.map((d, i) => `
+                            <label class="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all hover:bg-dark-700 ${i===0?'bg-dark-700 ring-1 ring-accent/50':''}" data-idx="${i}">
+                                <input type="radio" name="dl-dir" value="${i}" ${i===0?'checked':''} class="accent-blue-500">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium text-white">${escHtml(d.name)}</div>
+                                    <div class="text-xs text-gray-500 truncate">${escHtml(d.path)}</div>
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-xs text-gray-500 mb-1.5">子目录名（可选）</label>
+                        <input type="text" id="dl-subdir" class="input-dark w-full px-3 py-2 rounded-lg text-sm" placeholder="自动" value="${escHtml(subDir)}">
+                    </div>
+                    <div class="flex gap-2 justify-end">
+                        <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" id="dl-confirm">下载 (${files.length}个文件)</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+            // 点击选项高亮
+            overlay.querySelectorAll('#dl-dir-options label').forEach(label => {
+                label.addEventListener('click', () => {
+                    overlay.querySelectorAll('#dl-dir-options label').forEach(l => l.classList.remove('bg-dark-700', 'ring-1', 'ring-accent/50'));
+                    label.classList.add('bg-dark-700', 'ring-1', 'ring-accent/50');
+                });
+            });
+            overlay.querySelector('#dl-confirm').onclick = async () => {
+                const idx = parseInt(overlay.querySelector('input[name="dl-dir"]:checked').value);
+                const dir = dirs[idx];
+                const subdir = overlay.querySelector('#dl-subdir').value.trim();
+                const localDir = subdir ? dir.path + '/' + subdir : dir.path;
+                overlay.remove();
+                toast('开始下载 ' + files.length + ' 个文件到 ' + dir.name + (subdir ? '/' + subdir : ''), 'info');
+                try {
+                    const result = await api('POST', '/api/quark/download', {
+                        fids: files.map(f => f.fid),
+                        names: names,
+                        local_dir: localDir,
+                    });
+                    if (result.task_id) {
+                        toast('下载任务已创建，可在任务页面查看进度', 'success');
+                    } else if (result.error) {
+                        toast('下载失败: ' + result.error, 'error');
+                    }
+                } catch (e) {
+                    toast('下载失败: ' + e.message, 'error');
+                }
+            };
+        }
+
+
+        function cloudOpenDir(index) {
+            const f = cloudState.files[index];
+            if (!f || f.file) return;
+            cloudState.path.push({ fid: f.fid, name: f.file_name });
+            loadCloudFiles(f.fid);
+        }
+
+        function cloudNav(index) {
+            if (index === -1) { cloudState.path = []; }
+            else { cloudState.path = cloudState.path.slice(0, index + 1); }
+            const fid = cloudState.path.length > 0 ? cloudState.path[cloudState.path.length - 1].fid : '0';
+            loadCloudFiles(fid);
+        }
+
+        function renderCloudBreadcrumb() {
+            const el = $('#cloud-breadcrumb');
+            if (!el) return;
+            let html = '<a href="#" class="text-gray-400 hover:text-accent" onclick="window._cloudNav(-1);return false;">' + escHtml(cloudState.rootName) + '</a>';
+            cloudState.path.forEach((p, i) => {
+                html += '<span class="text-gray-600">/</span>';
+                html += '<a href="#" class="text-gray-400 hover:text-accent" onclick="window._cloudNav(' + i + ');return false;">' + escHtml(p.name) + '</a>';
+            });
+            el.innerHTML = html;
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            let size = bytes;
+            while (size >= 1024 && i < units.length - 1) { size /= 1024; i++; }
+            return size.toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
+        }
+
+        async function loadQuarkSpace() {
+            try {
+                const data = await api('GET', '/api/quark/space');
+                if (data.error) { toast(data.error, 'error'); return; }
+                const used = formatSize(data.used || 0);
+                const total = formatSize(data.total || 0);
+                toast('已用: ' + used + ' / 总计: ' + total, 'info', 5000);
+            } catch (e) { toast('获取空间信息失败: ' + e.message, 'error'); }
+        }
+
+        // ---------- Sources ----------
+        let sourcesTab = 'crawlers';
+
+        async function renderSources(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-white">搜索源管理</h1>
+                </div>
+                <div class="flex gap-1 mb-6 bg-dark-700 p-1 rounded-xl w-fit">
+                    <button class="sources-tab px-4 py-2 rounded-lg text-sm font-medium transition-all ${sourcesTab === 'crawlers' ? 'bg-dark-500 text-white' : 'text-gray-500 hover:text-gray-300'}" data-tab="crawlers">爬虫管理</button>
+                    <button class="sources-tab px-4 py-2 rounded-lg text-sm font-medium transition-all ${sourcesTab === 'cms' ? 'bg-dark-500 text-white' : 'text-gray-500 hover:text-gray-300'}" data-tab="cms">CMS 站点</button>
+                </div>
+                <div id="sources-content">${loadingHTML()}</div>
+            </div>`;
+
+            $$('.sources-tab').forEach(btn => {
+                btn.onclick = () => {
+                    sourcesTab = btn.dataset.tab;
+                    $$('.sources-tab').forEach(b => { b.className = b.className.replace('bg-dark-500 text-white', 'text-gray-500 hover:text-gray-300'); });
+                    btn.className = btn.className.replace('text-gray-500 hover:text-gray-300', 'bg-dark-500 text-white');
+                    renderSourcesContent();
+                };
+            });
+
+            await renderSourcesContent();
+        }
+
+        async function renderSourcesContent() {
+            const el = $('#sources-content');
+            if (!el) return;
+            el.innerHTML = loadingHTML();
+
+            if (sourcesTab === 'crawlers') {
+                try {
+                    const data = await api('GET', '/api/crawlers');
+                    const crawlers = data.crawlers || data.data || data || [];
+                    el.innerHTML = `
+                    <div class="flex justify-end mb-4">
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" onclick="window._showAddCrawler()">添加爬虫</button>
+                    </div>
+                    ${Array.isArray(crawlers) && crawlers.length > 0 ? crawlers.map(c => `
+                        <div class="card p-5 mb-3">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="text-white font-medium">${c.name || c.id}</h3>
+                                        <span class="badge ${c.enabled ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}">${c.enabled ? '已启用' : '已禁用'}</span>
+                                        ${c.language ? `<span class="badge bg-blue-500/20 text-blue-400">${c.language}</span>` : ''}
+                                    </div>
+                                    ${c.description ? `<div class="text-xs text-gray-500 mt-1">${c.description}</div>` : ''}
+                                    ${c.providers ? `<div class="flex gap-1 mt-2">${(typeof c.providers === 'string' ? c.providers.split(',') : c.providers).map(p => `<span class="badge bg-purple-500/20 text-purple-400">${p}</span>`).join('')}</div>` : ''}
+                                </div>
+                                <div class="flex gap-2 shrink-0">
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-gray-300" onclick="window._toggleCrawler('${c.id}',${c.enabled})">${c.enabled ? '禁用' : '启用'}</button>
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-gray-300" onclick="window._showEditCrawler('${c.id}')">编辑</button>
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-gray-300" onclick="window._testCrawler('${c.id}')">测试</button>
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-500/10" onclick="window._deleteCrawler('${c.id}')">删除</button>
+                                </div>
+                            </div>
+                        </div>`).join('') : '<div class="card p-12 text-center text-gray-500 text-sm">暂无爬虫</div>'}`;
+                } catch (e) {
+                    el.innerHTML = `<div class="card p-8 text-center text-red-400 text-sm">加载失败: ${e.message}</div>`;
+                }
+            } else {
+                try {
+                    const data = await api('GET', '/api/mac_cms/sites');
+                    const sites = data.sites || data.data || data || [];
+                    el.innerHTML = `
+                    <div class="flex justify-end mb-4">
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" onclick="window._showAddSite()">添加站点</button>
+                    </div>
+                    ${Array.isArray(sites) && sites.length > 0 ? sites.map(s => `
+                        <div class="card p-5 mb-3">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="text-white font-medium">${s.name || s.id}</h3>
+                                        <span class="badge ${s.enabled ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}">${s.enabled ? '已启用' : '已禁用'}</span>
+                                    </div>
+                                    ${s.url ? `<div class="text-xs text-gray-500 mt-1 truncate">${s.url}</div>` : ''}
+                                </div>
+                                <div class="flex gap-2 shrink-0">
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-gray-300" onclick="window._testSite('${s.id}')">测试</button>
+                                    <button class="btn-secondary px-3 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-500/10" onclick="window._deleteSite('${s.id}')">删除</button>
+                                </div>
+                            </div>
+                        </div>`).join('') : '<div class="card p-12 text-center text-gray-500 text-sm">暂无站点</div>'}`;
+                } catch (e) {
+                    el.innerHTML = `<div class="card p-8 text-center text-red-400 text-sm">加载失败: ${e.message}</div>`;
+                }
+            }
+        }
+
+        window._showEditCrawler = async function (id) {
+            let c;
+            try { const d = await api('GET', `/api/crawlers/${id}`); c = d.data || d; } catch(e) { toast('获取失败','error'); return; }
+            const modal = openModal('编辑爬虫', `
+            <div class="space-y-4">
+                <div><label class="block text-xs text-gray-500 mb-1.5">名称</label><input type="text" id="edit-crawler-name" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" value="${escHtml(c.name||'')}"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">语言</label>
+                    <select id="edit-crawler-lang" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm">
+                        <option value="javascript" ${c.language==='javascript'?'selected':''}>JavaScript (Node.js)</option>
+                        <option value="python" ${c.language==='python'?'selected':''}>Python</option>
+                    </select>
+                </div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">支持来源 (逗号分隔)</label><input type="text" id="edit-crawler-providers" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" value="${escHtml(c.providers||'')}"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">描述</label><input type="text" id="edit-crawler-desc" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" value="${escHtml(c.description||'')}"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">脚本代码</label><textarea id="edit-crawler-script" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm h-40 font-mono">${escHtml(c.script||'')}</textarea></div>
+            </div>`,
+                `<button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+             <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" onclick="window._doEditCrawler('${c.id}')">保存</button>`);
+        };
+
+        window._doEditCrawler = async function (id) {
+            const body = {
+                name: $('#edit-crawler-name').value.trim(),
+                language: $('#edit-crawler-lang').value,
+                providers: $('#edit-crawler-providers').value.trim(),
+                description: $('#edit-crawler-desc').value.trim(),
+                script: $('#edit-crawler-script').value.trim(),
+            };
+            if (!body.name) { toast('名称不能为空', 'error'); return; }
+            try {
+                await api('PUT', `/api/crawlers/${id}`, body);
+                toast('爬虫已更新', 'success');
+                document.querySelector('.modal-overlay')?.remove();
+                renderSourcesContent();
+            } catch (e) { toast('更新失败: ' + e.message, 'error'); }
+        };
+
+        window._showAddCrawler = function () {
+            const modal = openModal('添加爬虫', `
+            <div class="space-y-4">
+                <div><label class="block text-xs text-gray-500 mb-1.5">名称</label><input type="text" id="crawler-name" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="爬虫名称"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">ID</label><input type="text" id="crawler-id" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="唯一标识"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">语言</label>
+                    <select id="crawler-lang" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm">
+                        <option value="javascript">JavaScript (Node.js)</option>
+                        <option value="python">Python</option>
+                    </select>
+                </div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">支持来源 (逗号分隔)</label><input type="text" id="crawler-providers" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="quark,ali,baidu"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">描述</label><input type="text" id="crawler-desc" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="描述"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">脚本代码</label><textarea id="crawler-script" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm h-40 font-mono" placeholder="脚本代码..."></textarea></div>
+            </div>`,
+                `<button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+             <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" onclick="window._doAddCrawler()">添加</button>`);
+        };
+
+        window._doAddCrawler = async function () {
+            const body = {
+                id: $('#crawler-id').value.trim(),
+                name: $('#crawler-name').value.trim(),
+                language: $('#crawler-lang').value,
+                providers: $('#crawler-providers').value.trim(),
+                description: $('#crawler-desc').value.trim(),
+                script: $('#crawler-script').value.trim(),
+                enabled: true
+            };
+            if (!body.id || !body.name) { toast('ID 和名称不能为空', 'error'); return; }
+            try {
+                await api('POST', '/api/crawlers', body);
+                toast('爬虫已添加', 'success');
+                document.querySelector('.modal-overlay')?.remove();
+                renderSourcesContent();
+            } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+        };
+
+        window._toggleCrawler = async function (id, enabled) {
+            try {
+                await api('POST', `/api/crawlers/${id}/${enabled ? 'disable' : 'enable'}`);
+                toast(enabled ? '爬虫已禁用' : '爬虫已启用', 'success');
+                renderSourcesContent();
+            } catch (e) { toast('操作失败: ' + e.message, 'error'); }
+        };
+
+        window._testCrawler = async function (id) {
+            try {
+                const data = await api('POST', `/api/crawlers/${id}/test`);
+                toast('测试完成: ' + JSON.stringify(data), 'info', 5000);
+            } catch (e) { toast('测试失败: ' + e.message, 'error'); }
+        };
+
+        window._deleteCrawler = async function (id) {
+            const ok = await confirmModal('删除爬虫', '确定要删除此爬虫吗？');
+            if (!ok) return;
+            try {
+                await api('DELETE', `/api/crawlers/${id}`);
+                toast('爬虫已删除', 'success');
+                renderSourcesContent();
+            } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+        };
+
+        window._showAddSite = function () {
+            openModal('添加 CMS 站点', `
+            <div class="space-y-4">
+                <div><label class="block text-xs text-gray-500 mb-1.5">站点名称</label><input type="text" id="site-name" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="站点名称"></div>
+                <div><label class="block text-xs text-gray-500 mb-1.5">站点 URL</label><input type="text" id="site-url" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="https://example.com"></div>
+            </div>`,
+                `<button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+             <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" onclick="window._doAddSite()">添加</button>`);
+        };
+
+        window._doAddSite = async function () {
+            const body = {
+                name: $('#site-name').value.trim(),
+                url: $('#site-url').value.trim()
+            };
+            if (!body.name || !body.url) { toast('名称和 URL 不能为空', 'error'); return; }
+            try {
+                await api('POST', '/api/mac_cms/sites', body);
+                toast('站点已添加', 'success');
+                document.querySelector('.modal-overlay')?.remove();
+                renderSourcesContent();
+            } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+        };
+
+        window._testSite = async function (id) {
+            try {
+                const data = await api('POST', `/api/mac_cms/sites/${id}/test`);
+                toast('测试完成: ' + JSON.stringify(data), 'info', 5000);
+            } catch (e) { toast('测试失败: ' + e.message, 'error'); }
+        };
+
+        window._deleteSite = async function (id) {
+            const ok = await confirmModal('删除站点', '确定要删除此 CMS 站点吗？');
+            if (!ok) return;
+            try {
+                await api('DELETE', `/api/mac_cms/sites/${id}`);
+                toast('站点已删除', 'success');
+                renderSourcesContent();
+            } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+        };
+
+        // ---------- Settings ----------
+        async function renderSettings(app) {
+            app.innerHTML = `
+            <div class="p-6 md:p-8 max-w-4xl mx-auto">
+                <h1 class="text-2xl font-bold text-white mb-6">设置</h1>
+                <div class="space-y-6">
+                    <div class="card p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                            </div>
+                            <h2 class="text-lg font-semibold text-white">夸克网盘配置</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">Cookie</label>
+                                <textarea id="settings-cookie" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm h-24 font-mono" placeholder="登录 pan.quark.cn 后获取 Cookie"></textarea>
+                                <div class="text-xs text-gray-600 mt-1">F12 &rarr; Network &rarr; 任意请求 &rarr; Request Headers &rarr; Cookie</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">存储目录 FID</label>
+                                <input type="text" id="settings-dir-fid" class="input-dark w-full px-4 py-2.5 rounded-lg text-sm" placeholder="夸克网盘中存储目录的 FID">
+                                <div class="text-xs text-gray-600 mt-1">在网盘中打开存储目录，F12 查看 /file/sort 请求中的 pdir_fid 参数</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1.5">下载存储位置</label>
+                                <div id="settings-dirs-list" class="space-y-2 mb-3"></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="settings-dir-name" class="input-dark flex-1 px-3 py-2 rounded-lg text-sm" placeholder="名称（如：电影）">
+                                    <input type="text" id="settings-dir-path" class="input-dark flex-1 px-3 py-2 rounded-lg text-sm" placeholder="路径（如：/vol1/media/电影）" >
+                                    <button class="btn-secondary px-2 py-2 rounded-lg text-xs text-gray-300" onclick="window._browseDir('settings-dir-path')">📂</button>
+                                    <button class="btn-primary px-3 py-2 rounded-lg text-xs text-white whitespace-nowrap" onclick="window._addDir()">添加</button>
+                                </div>
+                                <div class="text-xs text-gray-600 mt-1">从夸克下载文件到 NAS 的本地保存路径</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <button id="settings-validate" class="btn-secondary px-4 py-2.5 rounded-lg text-sm text-gray-300">验证 Cookie</button>
+                                <button id="settings-save" class="btn-primary px-6 py-2.5 rounded-lg text-sm text-white font-medium">保存配置</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            </div>
+                            <h2 class="text-lg font-semibold text-white">存储空间</h2>
+                        </div>
+                        <div id="settings-space-info" class="text-sm text-gray-400">
+                            <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="window._loadSpaceInfo()">获取空间信息</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+            // Load config
+            try {
+                const config = await api('GET', '/api/config');
+                if (config.quark_cookie) $('#settings-cookie').value = config.quark_cookie;
+                if (config.quark_save_dir_fid) $('#settings-dir-fid').value = config.quark_save_dir_fid;
+                const dirs = config.download_dirs;
+                window._renderDirsList(typeof dirs === 'string' ? JSON.parse(dirs || '[]') : (dirs || []));
+            } catch (e) { /* ignore */ }
+
+            $('#settings-save').onclick = async () => {
+                try {
+                    await api('PUT', '/api/config', {
+                        quark_cookie: $('#settings-cookie').value.trim(),
+                        quark_save_dir_fid: $('#settings-dir-fid').value.trim(),
+                        download_dirs: JSON.stringify(window._getDirsData())
+                    });
+                    toast('配置已保存', 'success');
+                } catch (e) { toast('保存失败: ' + e.message, 'error'); }
+            };
+
+            $('#settings-validate').onclick = async () => {
+                const cookie = $('#settings-cookie').value.trim();
+                if (!cookie) { toast('请先填写 Cookie', 'error'); return; }
+                $('#settings-validate').textContent = '验证中...';
+                $('#settings-validate').disabled = true;
+                try {
+                    await api('POST', '/api/quark/validate', { cookie });
+                    toast('Cookie 验证成功', 'success');
+                } catch (e) { toast('验证失败: ' + e.message, 'error'); }
+                finally {
+                    $('#settings-validate').textContent = '验证 Cookie';
+                    $('#settings-validate').disabled = false;
+                }
+            };
+
+            window._browseDir = async function(targetId) {
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50';
+                overlay.innerHTML = `
+                    <div class="bg-dark-800 rounded-2xl p-6 w-[420px] max-w-[90vw] max-h-[70vh] flex flex-col border border-dark-600">
+                        <h3 class="text-lg font-semibold text-white mb-3">选择目录</h3>
+                        <div class="flex gap-2 mb-3" id="dir-browse-shortcuts">
+                            <button class="px-3 py-1.5 rounded-lg text-xs bg-dark-700 text-gray-300 hover:bg-dark-600 hover:text-white transition" onclick="window._dirBrowseGoPath('/vol1/')">/vol1</button>
+                            <button class="px-3 py-1.5 rounded-lg text-xs bg-dark-700 text-gray-300 hover:bg-dark-600 hover:text-white transition" onclick="window._dirBrowseGoPath('/vol2/')">/vol2</button>
+                            <button class="px-3 py-1.5 rounded-lg text-xs bg-dark-700 text-gray-300 hover:bg-dark-600 hover:text-white transition" onclick="window._dirBrowseGoPath('/')">根目录</button>
+                        </div>
+                        <div id="dir-browse-path" class="flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-dark-700">
+                            <button class="text-gray-400 hover:text-white text-xs" onclick="window._dirBrowseUp()">⬆</button>
+                            <input type="text" id="dir-browse-input" class="bg-transparent text-sm text-white flex-1 outline-none" placeholder="输入路径..." value="/">
+                            <button class="text-gray-400 hover:text-white text-xs px-2 py-1 rounded bg-dark-600" onclick="window._dirBrowseGo()">前往</button>
+                        </div>
+                        <div id="dir-browse-list" class="flex-1 overflow-y-auto space-y-1 min-h-[200px]">
+                            <div class="text-sm text-gray-500 p-4 text-center">加载中...</div>
+                        </div>
+                        <div class="flex gap-2 justify-end mt-4">
+                            <button class="btn-secondary px-4 py-2 rounded-lg text-sm text-gray-300" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                            <button class="btn-primary px-4 py-2 rounded-lg text-sm text-white" id="dir-browse-confirm" disabled>选择此目录</button>
+                        </div>
+                    </div>`;
+                document.body.appendChild(overlay);
+
+                let currentPath = '/';
+
+                async function browse(path) {
+                    path = path || '/';
+                    currentPath = path;
+                    const listEl = overlay.querySelector('#dir-browse-list');
+                    const inputEl = overlay.querySelector('#dir-browse-input');
+                    inputEl.value = path;
+                    overlay.querySelector('#dir-browse-confirm').disabled = false;
+                    listEl.innerHTML = '<div class="text-sm text-gray-500 p-4 text-center">加载中...</div>';
+                    try {
+                        const res = await api('GET', '/api/fs/browse?path=' + encodeURIComponent(path));
+                        if (res.error) {
+                            listEl.innerHTML = '<div class="text-sm text-red-400 p-4 text-center">' + escHtml(res.error) + '</div>';
+                            return;
+                        }
+                        if (!res.items || !res.items.length) {
+                            listEl.innerHTML = '<div class="text-sm text-gray-500 p-4 text-center">空目录</div>';
+                            return;
+                        }
+                        listEl.innerHTML = res.items.map(item => {
+                            if (item.is_dir) {
+                                return '<div class="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer hover:bg-dark-700 text-sm text-gray-300" data-path="' + escHtml(item.path) + '" onclick="window._dirBrowseEnter(this)">' +
+                                    '<span>📁</span><span class="truncate">' + escHtml(item.name) + '</span></div>';
+                            } else {
+                                return '<div class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-600 opacity-60">' +
+                                    '<span>📄</span><span class="truncate">' + escHtml(item.name) + '</span></div>';
+                            }
+                        }).join('');
+                    } catch (e) {
+                        listEl.innerHTML = '<div class="text-sm text-red-400 p-4 text-center">加载失败: ' + escHtml(e.message) + '</div>';
+                    }
+                }
+
+                window._dirBrowseEnter = function(el) { browse(el.dataset.path); };
+                window._dirBrowseUp = function() {
+                    const parent = currentPath.split('/').slice(0, -1).join('/') || '/';
+                    browse(parent);
+                };
+                window._dirBrowseGo = function() {
+                    browse(overlay.querySelector('#dir-browse-input').value.trim() || '/');
+                };
+                window._dirBrowseGoPath = function(p) { browse(p); };
+
+                overlay.querySelector('#dir-browse-confirm').onclick = function() {
+                    document.getElementById(targetId).value = currentPath;
+                    overlay.remove();
+                };
+                overlay.querySelector('#dir-browse-input').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') window._dirBrowseGo();
+                });
+
+                await browse('/vol1/');
+            };
+
+            window._addDir = function() {
+                const name = $('#settings-dir-name').value.trim();
+                const path = $('#settings-dir-path').value.trim();
+                if (!name || !path) { toast('名称和路径都不能为空', 'error'); return; }
+                const list = window._getDirsData();
+                if (list.some(d => d.name === name)) { toast('名称已存在', 'error'); return; }
+                list.push({name, path});
+                window._renderDirsList(list);
+                $('#settings-dir-name').value = '';
+                $('#settings-dir-path').value = '';
+            };
+
+            window._removeDir = function(idx) {
+                const list = window._getDirsData();
+                list.splice(idx, 1);
+                window._renderDirsList(list);
+            };
+
+            window._getDirsData = function() {
+                const items = document.querySelectorAll('#settings-dirs-list .dir-item');
+                return Array.from(items).map(el => ({
+                    name: el.dataset.name,
+                    path: el.dataset.path
+                }));
+            };
+
+            window._renderDirsList = function(dirs) {
+                const el = $('#settings-dirs-list');
+                if (!el) return;
+                if (!dirs.length) {
+                    el.innerHTML = '<div class="text-xs text-gray-500">暂无存储位置，请添加</div>';
+                    return;
+                }
+                el.innerHTML = dirs.map((d, i) => `
+                    <div class="dir-item flex items-center gap-2 px-3 py-2 rounded-lg bg-dark-700/50" data-name="${escHtml(d.name)}" data-path="${escHtml(d.path)}">
+                        <span class="text-sm text-white flex-1 truncate">${escHtml(d.name)}</span>
+                        <span class="text-xs text-gray-500 truncate max-w-[200px]">${escHtml(d.path)}</span>
+                        <button class="text-gray-500 hover:text-red-400 text-xs px-1" onclick="window._removeDir(${i})">✕</button>
+                    </div>
+                `).join('');
+            };
+
+            window._loadSpaceInfo = async function () {
+                const el = $('#settings-space-info');
+                el.innerHTML = loadingHTML();
+                try {
+                    const data = await api('GET', '/api/quark/space');
+                    el.innerHTML = `<pre class="text-xs text-gray-300 bg-dark-900 p-4 rounded-lg overflow-x-auto">${JSON.stringify(data, null, 2)}</pre>`;
+                } catch (e) {
+                    el.innerHTML = `<p class="text-red-400 text-sm">获取失败: ${e.message}</p>`;
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>

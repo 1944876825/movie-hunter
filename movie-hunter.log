@@ -1,0 +1,210 @@
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /static/*filepath         --> github.com/gin-gonic/gin.(*RouterGroup).createStaticHandler.func1 (3 handlers)
+[GIN-debug] HEAD   /static/*filepath         --> github.com/gin-gonic/gin.(*RouterGroup).createStaticHandler.func1 (3 handlers)
+[GIN-debug] GET    /                         --> movie-hunter/router.Setup.(*RouterGroup).StaticFile.func2 (3 handlers)
+[GIN-debug] HEAD   /                         --> movie-hunter/router.Setup.(*RouterGroup).StaticFile.func2 (3 handlers)
+[GIN-debug] POST   /api/skill/search         --> movie-hunter/handler.Search (3 handlers)
+[GIN-debug] POST   /api/skill/detail         --> movie-hunter/handler.Detail (3 handlers)
+[GIN-debug] POST   /api/skill/save           --> movie-hunter/handler.Save (3 handlers)
+[GIN-debug] POST   /api/skill/parse_link     --> movie-hunter/handler.ParseLink (3 handlers)
+[GIN-debug] POST   /api/skill/save_link      --> movie-hunter/handler.SaveLink (3 handlers)
+[GIN-debug] GET    /api/skill/task/:id       --> movie-hunter/handler.GetTask (3 handlers)
+[GIN-debug] GET    /api/config               --> movie-hunter/handler.GetConfig (3 handlers)
+[GIN-debug] PUT    /api/config               --> movie-hunter/handler.UpdateConfig (3 handlers)
+[GIN-debug] POST   /api/quark/validate       --> movie-hunter/handler.ValidateQuarkCookie (3 handlers)
+[GIN-debug] GET    /api/quark/space          --> movie-hunter/handler.GetQuarkSpace (3 handlers)
+[GIN-debug] GET    /api/quark/files          --> movie-hunter/handler.ListCloudFiles (3 handlers)
+[GIN-debug] POST   /api/quark/download       --> movie-hunter/handler.ServerDownloadHandler (3 handlers)
+[GIN-debug] GET    /api/tasks                --> movie-hunter/handler.ListTasks (3 handlers)
+[GIN-debug] GET    /api/tasks/:id            --> movie-hunter/handler.GetTaskDetail (3 handlers)
+[GIN-debug] DELETE /api/tasks/:id            --> movie-hunter/handler.DeleteTask (3 handlers)
+[GIN-debug] POST   /api/tasks/:id/retry      --> movie-hunter/handler.RetryTask (3 handlers)
+[GIN-debug] POST   /api/tasks/:id/stop       --> movie-hunter/handler.StopTaskHandler (3 handlers)
+[GIN-debug] GET    /api/crawlers             --> movie-hunter/handler.ListCrawlers (3 handlers)
+[GIN-debug] POST   /api/crawlers             --> movie-hunter/handler.UploadCrawler (3 handlers)
+[GIN-debug] GET    /api/crawlers/:id         --> movie-hunter/handler.GetCrawler (3 handlers)
+[GIN-debug] PUT    /api/crawlers/:id         --> movie-hunter/handler.UpdateCrawler (3 handlers)
+[GIN-debug] DELETE /api/crawlers/:id         --> movie-hunter/handler.DeleteCrawler (3 handlers)
+[GIN-debug] POST   /api/crawlers/:id/test    --> movie-hunter/handler.TestCrawler (3 handlers)
+[GIN-debug] POST   /api/crawlers/:id/enable  --> movie-hunter/handler.EnableCrawler (3 handlers)
+[GIN-debug] POST   /api/crawlers/:id/disable --> movie-hunter/handler.DisableCrawler (3 handlers)
+[GIN-debug] GET    /api/mac_cms/sites        --> movie-hunter/handler.ListMacCMSSites (3 handlers)
+[GIN-debug] POST   /api/mac_cms/sites        --> movie-hunter/handler.AddMacCMSSite (3 handlers)
+[GIN-debug] PUT    /api/mac_cms/sites/:id    --> movie-hunter/handler.UpdateMacCMSSite (3 handlers)
+[GIN-debug] DELETE /api/mac_cms/sites/:id    --> movie-hunter/handler.DeleteMacCMSSite (3 handlers)
+[GIN-debug] POST   /api/mac_cms/sites/:id/test --> movie-hunter/handler.TestMacCMSSite (3 handlers)
+2026/03/21 11:39:01 🎬 MovieHunter 启动在 : 8088
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8088
+[GIN] 2026/03/21 - 11:39:45 | 200 |    1.988046ms |    192.168.31.8 | GET      "/"
+[GIN] 2026/03/21 - 11:39:45 | 200 |     315.878µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:39:47 | 200 |     239.544µs |    192.168.31.8 | GET      "/api/crawlers/codelicence"
+[GIN] 2026/03/21 - 11:39:58 | 200 |     268.318µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:41:00 | 200 |     207.032µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:00 | 200 |     643.068µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:02 | 200 |     729.021µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:41:03 | 200 |      279.76µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:03 | 200 |      686.31µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:03 | 200 |     288.787µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:07 | 200 |     303.234µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:07 | 200 |     820.805µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:08 | 200 |     305.999µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:41:08 | 200 |     177.606µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:08 | 200 |     384.789µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:09 | 200 |     236.648µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:09 | 200 |     350.644µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:10 | 200 |     495.168µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:10 | 200 |     530.835µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:41:11 | 304 |      72.037µs |    192.168.31.8 | GET      "/"
+[GIN] 2026/03/21 - 11:41:11 | 200 |     289.969µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:41:11 | 200 |     178.618µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:05 | 200 |     326.037µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:42:06 | 200 |     343.311µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:06 | 200 |     563.507µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:06 | 200 |      342.98µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:42:10 | 200 |     256.255µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:10 | 200 |     342.248µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:10 | 200 |     391.442µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:42:11 | 200 |     206.291µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:42:11 | 200 |     448.329µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:11 | 200 |     123.353µs |    192.168.31.8 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 11:42:12 | 200 |     322.481µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:12 | 200 |     397.453µs |    192.168.31.8 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 11:42:12 | 200 |     156.426µs |    192.168.31.8 | GET      "/api/config"
+[GIN] 2026/03/21 - 11:53:41 | 200 |     292.013µs |             ::1 | GET      "/api/tasks/13d21ee3-58ea-4138-aa52-89632adf26e6"
+[GIN] 2026/03/21 - 11:53:41 | 200 |     353.229µs |             ::1 | GET      "/api/tasks/13d21ee3-58ea-4138-aa52-89632adf26e6"
+[GIN] 2026/03/21 - 11:53:47 | 200 |     201.171µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 12:38:07 | 200 |     1.21438ms |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 12:38:07 | 200 |     151.617µs |             ::1 | GET      "/.well-known/appspecific/com.chrome.devtools.json"
+[GIN] 2026/03/21 - 12:38:12 | 200 |     170.233µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 12:38:12 | 200 |     101.773µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 12:40:36 | 200 |     218.163µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 12:40:36 | 200 |     250.865µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 12:40:36 | 200 |     224.395µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 12:40:37 | 404 |      19.116µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:40:42 | 200 |     248.491µs |             ::1 | GET      "/.well-known/appspecific/com.chrome.devtools.json"
+[GIN] 2026/03/21 - 12:40:44 | 404 |      13.686µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:40:57 | 404 |      27.362µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:40:57 | 304 |      48.653µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 12:41:25 | 404 |      38.914µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:41:27 | 404 |       20.96µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:41:30 | 304 |      43.392µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 12:41:30 | 200 |     145.886µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 12:41:30 | 304 |      36.879µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 12:41:31 | 404 |      13.396µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 12:52:04 | 200 |     156.857µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 12:52:05 | 200 |     117.533µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 12:52:05 | 200 |     170.282µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 12:52:09 | 404 |      14.598µs |             ::1 | GET      "/api/fs/browse?path=%2F"
+[GIN] 2026/03/21 - 14:22:29 | 200 |    6.047152ms |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:22:30 | 200 |     124.055µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:22:30 | 200 |     141.108µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:22:32 | 404 |      25.588µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F"
+[GIN] 2026/03/21 - 14:22:33 | 404 |       15.96µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F"
+[GIN] 2026/03/21 - 14:22:39 | 404 |      41.208µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F1000"
+[GIN] 2026/03/21 - 14:22:41 | 404 |      13.977µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F1000"
+[GIN] 2026/03/21 - 14:22:44 | 404 |      13.085µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F1000%2Fmv"
+[GIN] 2026/03/21 - 14:22:45 | 404 |      13.877µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F1000%2Fmv"
+[GIN] 2026/03/21 - 14:22:51 | 200 |     159.552µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:22:51 | 200 |      126.66µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:22:51 | 200 |     170.112µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:22:52 | 200 |  325.220646ms |             ::1 | GET      "/api/quark/files?pdir_fid=3f9c791b10854868a1d2110010eec4b5"
+[GIN] 2026/03/21 - 14:22:52 | 200 |      279.68µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:22:52 | 200 |     214.456µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:22:54 | 200 |     147.269µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:22:54 | 200 |     207.262µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:22:54 | 200 |     165.995µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:30:45 | 200 |      205.59µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:30:45 | 304 |      60.294µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:30:47 | 404 |      14.428µs |             ::1 | GET      "/api/fs/browse?path=%2Fvol1%2F"
+[GIN] 2026/03/21 - 14:35:48 | 200 |   63.428557ms |             ::1 | PUT      "/api/config"
+[GIN] 2026/03/21 - 14:35:49 | 304 |      47.239µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:35:50 | 200 |     156.086µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:25 | 200 |     181.243µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:36:25 | 200 |     196.412µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:25 | 200 |     200.991µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:25 | 200 |   276.76942ms |             ::1 | GET      "/api/quark/files?pdir_fid=3f9c791b10854868a1d2110010eec4b5"
+[GIN] 2026/03/21 - 14:36:26 | 200 |     252.117µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:26 | 200 |     219.015µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:28 | 200 |     247.198µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:28 | 200 |     159.432µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:28 | 200 |     155.345µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:36:29 | 200 |     241.066µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:29 | 200 |     106.422µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:29 | 200 |      158.03µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:29 | 200 |     145.005µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:29 | 200 |  275.976218ms |             ::1 | GET      "/api/quark/files?pdir_fid=3f9c791b10854868a1d2110010eec4b5"
+[GIN] 2026/03/21 - 14:36:32 | 200 |     207.493µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:33 | 200 |  303.544105ms |             ::1 | GET      "/api/quark/files?pdir_fid=ac3a8e7348694071b44e1985e63ef0b8"
+[GIN] 2026/03/21 - 14:36:35 | 200 |     194.569µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:36:39 | 200 |     175.532µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:39 | 200 |     311.891µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:39 | 200 |     122.812µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:36:40 | 200 |     192.474µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:36:40 | 200 |     186.293µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:37:50 | 200 |     145.636µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:37:51 | 200 |     188.076µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:37:52 | 200 |     179.009µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:37:54 | 200 |     217.733µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:37:55 | 200 |     161.546µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:37:56 | 200 |     145.736µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:37:56 | 200 |     127.802µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:38:19 | 304 |      43.122µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:38:19 | 200 |      147.53µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:39:08 | 200 |     201.512µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:39:09 | 200 |      21.431µs |             ::1 | GET      "/api/mac_cms/sites"
+[GIN] 2026/03/21 - 14:39:10 | 200 |     208.084µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:39:12 | 200 |     153.771µs |             ::1 | GET      "/api/crawlers/codelicence"
+[GIN] 2026/03/21 - 14:39:16 | 200 |     143.041µs |             ::1 | GET      "/api/crawlers/codelicence"
+[GIN] 2026/03/21 - 14:39:19 | 200 |     161.066µs |             ::1 | GET      "/api/crawlers/codelicence"
+[GIN] 2026/03/21 - 14:39:29 | 200 |      10.059µs |             ::1 | GET      "/api/mac_cms/sites"
+[GIN] 2026/03/21 - 14:39:30 | 200 |     149.874µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:39:36 | 200 |     148.892µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:39:36 | 200 |     152.068µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:39:36 | 200 |     256.255µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:39:36 | 200 |  242.263204ms |             ::1 | GET      "/api/quark/files?pdir_fid=3f9c791b10854868a1d2110010eec4b5"
+[GIN] 2026/03/21 - 14:39:47 | 200 |     165.253µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:39:47 | 200 |     349.171µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:39:47 | 304 |      49.053µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:39:49 | 304 |      38.503µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:39:51 | 200 |     192.705µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:39:51 | 200 |     315.187µs |             ::1 | GET      "/api/tasks"
+[GIN] 2026/03/21 - 14:39:51 | 304 |      44.565µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:40:02 | 200 |     148.381µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:02 | 304 |       52.42µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:40:02 | 200 |      137.67µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:02 | 200 |  276.729094ms |             ::1 | GET      "/api/quark/files?pdir_fid=3f9c791b10854868a1d2110010eec4b5"
+[GIN] 2026/03/21 - 14:40:03 | 200 |     146.567µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:40:05 | 200 |     150.064µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:05 | 304 |      43.192µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:40:16 | 200 |     183.347µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:40:17 | 200 |     141.788µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:17 | 304 |      45.316µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:40:19 | 304 |      48.993µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:40:20 | 200 |     139.434µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:31 | 304 |      41.679µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:40:31 | 200 |     153.571µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:31 | 304 |      53.782µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:40:41 | 200 |     192.524µs |             ::1 | GET      "/.well-known/appspecific/com.chrome.devtools.json"
+[GIN] 2026/03/21 - 14:40:43 | 200 |     185.051µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:40:43 | 200 |     164.812µs |             ::1 | GET      "/.well-known/appspecific/com.chrome.devtools.json"
+[GIN] 2026/03/21 - 14:40:45 | 200 |     158.129µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:40:45 | 200 |      205.94µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:41:06 | 200 |     174.891µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:41:06 | 200 |     195.059µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:41:06 | 200 |     154.783µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:41:06 | 200 |     187.144µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:41:07 | 200 |     129.986µs |             ::1 | GET      "/api/crawlers"
+[GIN] 2026/03/21 - 14:41:07 | 200 |     195.761µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:41:07 | 200 |      248.25µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:41:07 | 200 |     175.963µs |             ::1 | GET      "/favicon.ico"
+[GIN] 2026/03/21 - 14:41:11 | 200 |       232.4µs |             ::1 | GET      "/"
+[GIN] 2026/03/21 - 14:41:11 | 200 |     140.967µs |             ::1 | GET      "/.well-known/appspecific/com.chrome.devtools.json"
+[GIN] 2026/03/21 - 14:41:13 | 200 |     196.302µs |             ::1 | GET      "/api/config"
+[GIN] 2026/03/21 - 14:41:13 | 200 |     151.106µs |             ::1 | GET      "/favicon.ico"
