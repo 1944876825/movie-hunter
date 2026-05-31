@@ -1,0 +1,18 @@
+# Build output
+movie-hunter
+*.fpk
+
+# Dependencies
+web/node_modules/
+
+# Build output
+web/dist/
+
+# Data
+data/
+*.db
+*.log
+
+# IDE
+.idea/
+.vscode/

@@ -70,6 +70,10 @@ func (e *Engine) Search(keyword string, provider string) ([]SearchResult, error)
     }
     
     wg.Wait()
-    
+
+    if len(results) == 0 && len(errors) > 0 {
+        return nil, fmt.Errorf("%v", errors[0])
+    }
+
     return results, nil
 }

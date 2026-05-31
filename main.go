@@ -2,10 +2,10 @@ package main
 
 import (
 	"log"
-	"movie-hunter/config"
-	"movie-hunter/db"
-	"movie-hunter/handler"
-	"movie-hunter/router"
+	"movie-hunter/internal/config"
+	"movie-hunter/internal/db"
+	"movie-hunter/internal/handler"
+	"movie-hunter/internal/router"
 )
 
 func main() {

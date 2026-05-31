@@ -53,31 +53,36 @@ func (p *CrawlerProvider) Search(keyword string, provider string) ([]search.Sear
 	}
 	inputJSON, _ := json.Marshal(input)
 
-	// 执行脚本
+	// 执行脚本（使用写入的临时文件）
 	var cmd *exec.Cmd
-	scriptFile := "/home/yitong/myitem/movie-hunter/crawlers/" + p.id + ".mjs"
-	if p.language == "nodejs" {
-		cmd = exec.Command("node", scriptFile)
-	} else if p.language == "python" {
-		cmd = exec.Command("python3", scriptFile)
-	} else {
+	switch p.language {
+	case "nodejs", "javascript":
+		cmd = exec.Command("node", tmpFile)
+	case "python":
+		cmd = exec.Command("python3", tmpFile)
+	default:
 		return nil, fmt.Errorf("不支持的语言: %s", p.language)
 	}
 
-	stdin, err := cmd.StdinPipe()
-	if err != nil {
-		return nil, fmt.Errorf("创建 stdin 失败: %v", err)
-	}
+	// 通过环境变量传递参数，避免 stdin pipe 时序问题
+	// 获取工作目录用于依赖路径
+	wd, _ := os.Getwd()
+
+	cmd.Env = append(os.Environ(),
+		fmt.Sprintf("CRAWLER_INPUT=%s", string(inputJSON)),
+		fmt.Sprintf("NODE_PATH=%s/deps/node_modules", wd),
+		fmt.Sprintf("PYTHONPATH=%s/deps", wd),
+	)
 
 	var output strings.Builder
 	cmd.Stdout = &output
 
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("启动脚本失败: %v", err)
 	}
-
-	stdin.Write(inputJSON)
-	stdin.Close()
 
 	done := make(chan error, 1)
 	go func() {
@@ -87,7 +92,7 @@ func (p *CrawlerProvider) Search(keyword string, provider string) ([]search.Sear
 	select {
 	case err := <-done:
 		if err != nil {
-			return nil, fmt.Errorf("脚本执行失败: %v", err)
+			return nil, fmt.Errorf("脚本执行失败: %v, stderr: %q", err, stderr.String())
 		}
 	case <-time.After(30 * time.Second):
 		cmd.Process.Kill()
@@ -102,7 +107,7 @@ func (p *CrawlerProvider) Search(keyword string, provider string) ([]search.Sear
 	}
 
 	if err := json.Unmarshal([]byte(output.String()), &result); err != nil {
-		return nil, fmt.Errorf("解析脚本输出失败: %v", err)
+		return nil, fmt.Errorf("解析脚本输出失败: %v, stdout: %q, stderr: %q", err, output.String(), stderr.String())
 	}
 
 	if !result.Success {

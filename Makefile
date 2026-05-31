@@ -26,7 +26,7 @@ fpk: build
 	rm -rf $(FPK_TMP)
 	mkdir -p $(FPK_TMP)/cmd $(FPK_TMP)/config $(FPK_TMP)/wizard $(FPK_TMP)/ui/images $(FPK_TMP)/web
 	cp movie-hunter $(FPK_TMP)/movie-hunter
-	cp web/*.html $(FPK_TMP)/web/
+	cp -r web/dist $(FPK_TMP)/web/dist
 	cp fpk/ui/config $(FPK_TMP)/ui/config
 	cp fpk/ui/images/icon_*.png $(FPK_TMP)/ui/images/
 	cp fpk/manifest $(FPK_TMP)/manifest
